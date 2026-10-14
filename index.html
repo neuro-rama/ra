@@ -401,6 +401,11 @@ input,textarea,select{font-size:16px!important}
  .rp-ks,.rp-as3,.rp-c{display:grid!important}
  .rp-hero,.rp-h{display:flex!important}
 }
+.dig.shake{animation:shk .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shk{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+.v-login .pad .pdel{border-color:transparent;background:none;font-size:1.5rem}
+@media (prefers-reduced-motion:reduce){.dig.shake{animation:none}}
+.v-login .lcap.lerr{color:var(--low);font-weight:600}
 </style>
 <div id="app"></div>
 <script>
@@ -491,8 +496,8 @@ function openJob(){if(RPJ&&S.me){RPJ=false;try{history.replaceState(null,"",loca
 addEventListener("hashchange",()=>{readJob();openJob()});
 function enter(code){S.me=code;ls.set("nra_me",code);S.code="";S.tab=role(code)==="admin"?"dash":"todo";S.rtab="list";home();openJob()}
 function signin(code,quiet,tries=0){S.busy=true;S.slow=tries>0;if(!quiet||tries)render();
- call({code,action:"login"},45000).then(x=>{S.busy=false;if(x&&x.ok){load(x);if(S.view==="login")enter(code);else keep()}else{ls.set("nra_me",null);S.me=null;S.view="login";S.err=quiet?"":"ไม่พบรหัส "+code+" กรุณาตรวจสอบอีกครั้ง";render()}})
-  .catch(()=>{if(tries<2){setTimeout(()=>signin(code,quiet,tries+1),800);return}S.busy=false;S.slow=false;S.view="login";S.err="เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง";render()})}
+ call({code,action:"login"},45000).then(x=>{S.busy=false;if(x&&x.ok){load(x);if(S.view==="login")enter(code);else keep()}else{ls.set("nra_me",null);S.me=null;S.view="login";S.code="";if(!quiet){S.err="รหัสไม่ถูกต้อง กรุณากดใหม่อีกครั้ง";bad()}render()}})
+  .catch(()=>{if(tries<2){setTimeout(()=>signin(code,quiet,tries+1),800);return}S.busy=false;S.slow=false;S.view="login";S.code="";S.err="เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดรหัสใหม่อีกครั้ง";bad();render()})}
 function sync(){if(!GAS||!S.me||S.busy||P)return;const w=W;call({code:S.me,action:"login"}).then(x=>{if(x&&x.ok&&w===W){load(x);if(["thome","rhome","ahome","person"].includes(S.view))keep()}}).catch(()=>{})}
 function editDone(r){const F=FORMS[r.type];
  go("form",{type:r.type,fb:Object.values(r.t||{}).some(Boolean),draft:{reqId:r.id,group:r.group,date:r.date,resCode:r.resCode,f:{title:r.title,...(r.f||{})},
@@ -506,10 +511,9 @@ const tabs=(attr,cur,items)=>`<div class="tabs" style="grid-template-columns:rep
 const recCard=r=>`<button class="card ty-${r.type}" data-open="${r.id}"><span class="nm"><b>${esc(plain(r.resCode))}</b><span class="muted"><span class="tn2" style="font-size:.82rem">${FORMS[r.type].sh}</span> · ${r.date}</span></span><span class="n">${totalText(r.type,nat(r))}</span></button>`;
 const V={
  login:()=>`<div class="lhead"><h1>NeuroRA <span>evaluation</span></h1><p class="muted"><span class="nw">ประเมินแพทย์ประจำบ้าน</span> <span class="nw">สาขาประสาทวิทยา</span></p></div>
-  <p class="muted lcap">รหัสประจำตัว</p>
-  <div class="code dig" aria-live="polite" aria-label="กรอกแล้ว ${(S.code||"").length} จาก 6 หลัก">${[0,1,2,3,4,5].map(i=>(S.code||"")[i]?`<span>${S.code[i]}</span>`:'<span class="e">–</span>').join("")}</div>
-  ${S.busy?`<p class="muted" style="text-align:center" role="status">${S.slow?"กำลังเชื่อมต่อ… ระบบกำลังเริ่มทำงาน อาจใช้เวลาสักครู่":"กำลังตรวจสอบ…"}</p>`:""}${S.err?`<div class="err" role="alert">${S.err}</div>`:""}
-  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-d="${n}">${n}</button>`).join("")}<button data-d="del" aria-label="ลบ">⌫</button><button data-d="0">0</button><button data-d="ok" class="primary">Enter</button></div>`,
+  <p class="muted lcap${S.err?" lerr":""}" role="${S.err?"alert":"status"}">${S.err?S.err:S.busy?(S.slow?"กำลังเชื่อมต่อ… อาจใช้เวลาสักครู่":"กำลังตรวจสอบ…"):"รหัสประจำตัว"}</p>
+  <div class="code dig${S.shake?" shake":""}" aria-live="polite" aria-label="กรอกแล้ว ${(S.code||"").length} จาก 6 หลัก">${[0,1,2,3,4,5].map(i=>(S.code||"")[i]?`<span>${S.code[i]}</span>`:'<span class="e">–</span>').join("")}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-d="${n}">${n}</button>`).join("")}<span></span><button data-d="0">0</button><button data-d="del" aria-label="ลบ" class="pdel">⌫</button></div>`,
  thome:()=>{const mine=S.reqs.filter(r=>r.assessor===S.me),todo=mine.filter(r=>r.status==="pending"&&!r.closedYear).sort((a,b)=>a.date<b.date?-1:1),done=mine.filter(r=>r.status==="done").sort((a,b)=>(b.doneAt||"")<(a.doneAt||"")?-1:1);
   const title={todo:"ใบประเมินที่รอประเมิน",self:"เลือกแพทย์ประจำบ้าน",hist:"ประเมินแล้ว",dash:"ภาพรวม"}[S.tab];
   let body="";
@@ -748,12 +752,15 @@ async function makePdf(){const R=S.rp;if(R.busy)return;
   else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
  }catch(e){const b=document.querySelector(".rp-cap");b&&b.remove();R.busy="";R.err="สร้าง PDF ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง";keep()}}
 function keep(){const y=scrollY;render();scrollTo(0,y)}
-function key(k){if(S.view!=="login")return;
- if(k==="del"){S.code=S.code.slice(0,-1);S.err=""}
- else if(k==="ok"){if(S.busy)return;if(GAS){if(S.code){signin(S.code);return}}else if(role(S.code)){enter(S.code);return}
-  if(0){S.me=S.code;ls.set("nra_me",S.me);S.code="";S.tab="todo";S.rtab="list";home();return}
-  S.err=S.code?"ไม่พบรหัส "+S.code+" กรุณาตรวจสอบอีกครั้ง":"กรุณาใส่รหัสประจำตัว"}
- else if(S.code.length<MAXLEN){S.code+=k;S.err=""}
+// สั่นเบา ๆ ตอนกดปุ่ม: Android ใช้ vibrate, iPhone (iOS 18 ขึ้นไป) ใช้สวิตช์ซ่อนที่ทำให้เครื่องสั่น
+function tick(){try{if(navigator.vibrate){navigator.vibrate(10);return}let l=document.getElementById("hpt");if(!l){l=document.createElement("label");l.id="hpt";l.setAttribute("aria-hidden","true");l.style.cssText="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";l.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(l)}l.click()}catch(e){}}
+function bad(){S.shake=true;try{if(navigator.vibrate)navigator.vibrate([70,50,70,50,70]);else{tick();setTimeout(tick,120);setTimeout(tick,240)}}catch(e){}setTimeout(()=>{S.shake=false;const d=document.querySelector(".dig");d&&d.classList.remove("shake")},500)}
+function submitCode(){if(S.busy||!S.code)return;if(GAS){signin(S.code);return}
+ if(role(S.code)){enter(S.code);return}S.code="";S.err="รหัสไม่ถูกต้อง กรุณากดใหม่อีกครั้ง";bad();render()}
+function key(k){if(S.view!=="login"||S.busy)return;
+ if(k==="del"){if(S.code)tick();S.code=S.code.slice(0,-1);S.err=""}
+ else if(k==="ok"){submitCode();return}
+ else if(S.code.length<6){tick();S.code+=k;S.err="";if(S.code.length===6){render();setTimeout(submitCode,120);return}}
  render()}
 function setScore(i,v){const d=S.draft;if(d.locked)return;const was=d.touched[i];d.scores[i]=Math.max(0,Math.min(20,v));d.touched[i]=true;
  if(S.err||(S.miss&&!was)){S.err="";keep();return}
