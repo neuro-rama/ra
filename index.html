@@ -456,11 +456,11 @@ input,textarea,select{font-size:16px!important}
 @media not (prefers-color-scheme: dark){:root.fest.in-login:not([data-theme="dark"]) body{background:#fbf8f1}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #xhill{opacity:.22}:root:not([data-theme="light"]) .xtree circle[fill^="url"]{opacity:.12}}
 .v-login .lhead{position:relative}
-.v-login .xtree{display:block;width:clamp(118px,21vh,170px);height:auto;margin:0 auto 4px}
+.v-login .xtree{display:block;width:clamp(96px,16vh,140px);height:auto;margin:0 auto 2px}
 .v-login .xrib{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 24px;margin-top:12px;background:#b8433a;color:#fff;font-size:15px;font-weight:600;letter-spacing:.06em;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%)}
-.v-login .xsub{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.fest #app.v-login{justify-content:flex-start;padding-top:max(60px,7vh)}.fest .v-login .code{min-height:2.6rem;margin-top:0}.fest .v-login .lhead{margin-bottom:22px}.fest .v-login .code{margin-bottom:14px}.fest .v-login .pad button{min-height:56px}
 .fest .v-login .dig span:nth-child(odd){color:#b8433a}.fest .v-login .dig span:nth-child(even){color:#3f7356}
-.fest .tabs button[aria-current=true]{border-bottom-color:transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,repeating-linear-gradient(90deg,#3f7356 0 14px,#d4a017 14px 18px) border-box;border-bottom:3px solid transparent}
+.fest .tabs button[aria-current=true]{border-bottom:3px solid #3f7356}
 @media (prefers-reduced-motion: reduce){#snow{display:none}}
 /* Badge v3 (minimal) */
 .gm2{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px}
@@ -648,7 +648,7 @@ const warn=()=>(S.note?`<div class="okb" role="status">${S.note}</div>`:"")+(S.w
 const tabs=(attr,cur,items)=>`<div class="tabs" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">${items.map(([k,l,c])=>`<button data-${attr}="${k}" class="${c||""}" aria-current="${cur===k}">${l}</button>`).join("")}</div>`;
 const recCard=r=>`<button class="card ty-${r.type}" data-open="${r.id}"><span class="nm"><b>${esc(plain(r.resCode))}${bdn(r.resCode)}</b><span class="muted"><span class="tn2" style="font-size:.82rem">${FORMS[r.type].sh}</span> · ${r.date}</span></span><span class="n">${totalText(r.type,nat(r))}</span></button>`;
 const V={
- login:()=>`<div class="lhead">${XM?XA.tree:""}<h1>NeuroRA <span>evaluation</span></h1><p class="muted"><span class="nw">ประเมินแพทย์ประจำบ้าน</span> <span class="nw">สาขาประสาทวิทยา</span></p>${XM?`<span class="xrib">${XM==="xmas"?"Merry Christmas":"Happy New Year "+XY}</span><p class="xsub">ขอให้ทุก synapse สว่างไสวรับปีใหม่</p>`:""}</div>
+ login:()=>`<div class="lhead">${XM?XA.tree:""}<h1>NeuroRA <span>evaluation</span></h1><p class="muted"><span class="nw">ประเมินแพทย์ประจำบ้าน</span> <span class="nw">สาขาประสาทวิทยา</span></p></div>
   <p class="muted lcap${S.err?" lerr":""}" role="${S.err?"alert":"status"}">${S.err?S.err:S.busy?(S.slow?"กำลังเชื่อมต่อ… อาจใช้เวลาสักครู่":"กำลังตรวจสอบ…"):"รหัสประจำตัว"}</p>
   <div class="code dig${S.shake?" shake":""}" aria-live="polite" aria-label="กรอกแล้ว ${(S.code||"").length} จาก 6 หลัก">${[0,1,2,3,4,5].map(i=>(S.code||"")[i]?`<span>${S.code[i]}</span>`:'<span class="e">–</span>').join("")}</div>
   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-d="${n}">${n}</button>`).join("")}<span></span><button data-d="0">0</button><button data-d="del" aria-label="ลบ" class="pdel">⌫</button></div>`,
